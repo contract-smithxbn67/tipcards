@@ -1,6 +1,11 @@
 {
   "extends": "@vue/tsconfig/tsconfig.web.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],
+  "include": [
+    "backend/index.ts",
+    "env.d.ts",
+    "src/**/*",
+    "src/**/*.vue"
+  ],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
@@ -13,10 +18,9 @@
       "./node_modules/@types"
     ]
   },
-
   "references": [
     {
-      "path": "./tsconfig.vite-config.json"
+      "path": "frontend/tsconfig.vite-config.json"
     }
   ]
 }
