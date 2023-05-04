@@ -20,7 +20,7 @@ router.get('/', authGuard, async (req: express.Request, res: express.Response) =
   }
   const userId: string = res.locals.jwtPayload.id
 
-  // load set from database
+  // load user from database
   let user: User | null = null
   try {
     user = await getUserById(userId)
