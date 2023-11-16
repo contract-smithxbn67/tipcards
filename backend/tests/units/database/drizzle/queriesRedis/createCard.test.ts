@@ -1,8 +1,8 @@
 import '../../../mocks/process.env'
 import {
-  createCards, createCardVerions,
-  createInvoices, createCardVersionInvoices,
-  createLnurlPs, createLnurlWs,
+  insertCards, insertCardVerions,
+  insertInvoices, insertCardVersionInvoices,
+  insertLnurlPs, insertLnurlWs,
 } from '../mocks/queries'
 
 import { createCard as createCardData } from '../../../../redisData'
@@ -14,11 +14,11 @@ describe('createCard', () => {
     const card = createCardData()
 
     await createCard(card)
-    expect(createCards).toHaveBeenCalledWith(expect.objectContaining({
+    expect(insertCards).toHaveBeenCalledWith(expect.objectContaining({
       hash: card.cardHash,
       created: expect.any(Date),
     }))
-    expect(createCardVerions).toHaveBeenCalledWith(expect.objectContaining({
+    expect(insertCardVerions).toHaveBeenCalledWith(expect.objectContaining({
       card: card.cardHash,
       created: expect.any(Date),
       lnurlP: null,
@@ -28,9 +28,9 @@ describe('createCard', () => {
       sharedFunding: false,
       landingPageViewed: null,
     }))
-    expect(createInvoices).not.toHaveBeenCalled()
-    expect(createCardVersionInvoices).not.toHaveBeenCalled()
-    expect(createLnurlPs).not.toHaveBeenCalled()
-    expect(createLnurlWs).not.toHaveBeenCalled()
+    expect(insertInvoices).not.toHaveBeenCalled()
+    expect(insertCardVersionInvoices).not.toHaveBeenCalled()
+    expect(insertLnurlPs).not.toHaveBeenCalled()
+    expect(insertLnurlWs).not.toHaveBeenCalled()
   })
 })
