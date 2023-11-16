@@ -1,6 +1,6 @@
 import '../../../mocks/process.env'
 import {
-  insertCards, insertCardVerions,
+  insertCards, insertCardVersions,
   insertInvoices, insertCardVersionInvoices,
   insertLnurlPs, insertLnurlWs,
 } from '../mocks/queries'
@@ -10,17 +10,16 @@ import { createCard as createCardData, createInvoice } from '../../../../redisDa
 import { createCard } from '@backend/database/drizzle/queriesRedis'
 
 describe('createCard', () => {
-  it('should create a blank card', async () => {
+  it('should create a card with invoice', async () => {
     const card = createCardData()
-    const invoice = createInvoice(100)
-    card.invoice = invoice
+    card.invoice = createInvoice(100)
 
     await createCard(card)
     expect(insertCards).toHaveBeenCalledWith(expect.objectContaining({
       hash: card.cardHash,
       created: expect.any(Date),
     }))
-    expect(insertCardVerions).toHaveBeenCalledWith(expect.objectContaining({
+    expect(insertCardVersions).toHaveBeenCalledWith(expect.objectContaining({
       card: card.cardHash,
       created: expect.any(Date),
       lnurlP: null,
@@ -32,15 +31,15 @@ describe('createCard', () => {
     }))
     expect(insertInvoices).toHaveBeenCalledWith(expect.objectContaining({
       amount: 100,
-      paymentHash: invoice?.payment_hash,
-      paymentRequest: invoice?.payment_request,
+      paymentHash: card.invoice?.payment_hash,
+      paymentRequest: card.invoice?.payment_request,
       created: expect.any(Date),
       paid: null,
       expiresAt: expect.any(Date),
       extra: expect.any(String),
     }))
     expect(insertCardVersionInvoices).toHaveBeenCalledTimes(1)
-    expect(insertLnurlPs).not.toHaveBeenCalled()
+    expect(insertLnurlPs).toHaveBeenCalledWith()
     expect(insertLnurlWs).not.toHaveBeenCalled()
   })
 })
