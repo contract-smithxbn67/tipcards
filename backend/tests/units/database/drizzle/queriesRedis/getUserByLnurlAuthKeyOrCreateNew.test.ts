@@ -56,7 +56,7 @@ describe('getUserByLnurlAuthKeyOrCreateNew', () => {
       id: userResult.id,
       lnurlAuthKey: user.lnurlAuthKey,
       created: unixTimestampToDate(userResult.created),
-      permissions: '[]',
+      permissions: [],
     }))
   })
 })
