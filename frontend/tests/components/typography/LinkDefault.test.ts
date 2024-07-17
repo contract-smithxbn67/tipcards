@@ -37,6 +37,7 @@ describe('LinkDefault', () => {
     const link = wrapper.find('a')
     expect(link.exists()).toBe(true)
     expect(link.attributes('href')).toBe('https://satoshiengineering.com')
+    expect(link.attributes('target')).toBe('_blank')
     expect(link.text()).toBe('Satoshi Engineering')
   })
 
