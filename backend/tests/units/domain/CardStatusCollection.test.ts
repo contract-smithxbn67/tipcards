@@ -1,50 +1,43 @@
 import { describe, it, expect } from 'vitest'
 
-import { createCard } from '../../drizzleData.js'
+import { createCard, createCardVersion } from '../../drizzleData.js'
 
+import { CardStatusEnum } from '@shared/data/trpc/CardStatusDto.js'
+
+import { CardVersion } from '@backend/database/schema/CardVersion.js'
 import CardStatusCollection from '@backend/domain/CardStatusCollection.js'
 import CardStatus from '@backend/domain/CardStatus.js'
 
-const cards = [createCard(), createCard()]
+describe('CardStatusCollection', async () => {
+  const cards = [
+    createCard(),
+    createCard(),
+    createCard(),
+  ]
+  const cardVersions: CardVersion[] = []
+  cardVersions.push(createCardVersion(cards[0]))
+  await new Promise((resolve) => setTimeout(resolve, 1))
+  cardVersions.push(createCardVersion(cards[1]))
+  await new Promise((resolve) => setTimeout(resolve, 1))
+  cardVersions.push(createCardVersion(cards[2]))
 
-describe('CardStatusCollection', () => {
-  it('should load the statuses multiple cards from cardHash', async () => {
+  it('should load the statuses of multiple cards from cardHash', async () => {
     const statusCollection = new CardStatusCollection([
       CardStatus.fromData({
-        cardVersion: {
-          id: '00000000-0000-0000-0000-000000000000',
-          card: cards[0].hash,
-          created: new Date(),
-          lnurlP: null,
-          lnurlW: null,
-          textForWithdraw: '',
-          noteForStatusPage: '',
-          sharedFunding: false,
-          landingPageViewed: null,
-        },
+        cardVersion: cardVersions[0],
         invoices: [],
         lnurlP: null,
         lnurlW: null,
       }),
       CardStatus.fromData({
-        cardVersion: {
-          id: '00000000-0000-0000-0000-000000000000',
-          card: cards[1].hash,
-          created: new Date(),
-          lnurlP: null,
-          lnurlW: null,
-          textForWithdraw: '',
-          noteForStatusPage: '',
-          sharedFunding: false,
-          landingPageViewed: null,
-        },
+        cardVersion: cardVersions[1],
         invoices: [],
         lnurlP: null,
         lnurlW: null,
       }),
     ])
 
-    expect(statusCollection.cardStatuses).toEqual([
+    expect(statusCollection.data).toEqual([
       expect.objectContaining({
         cardVersion: expect.objectContaining({
           card: cards[0].hash,
@@ -56,5 +49,96 @@ describe('CardStatusCollection', () => {
         }),
       }),
     ])
+  })
+
+  it('should return a filtered and sorted trpc response', async () => {
+    const collection = new CardStatusCollection([
+      CardStatus.fromData({
+        cardVersion: cardVersions[2],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+      CardStatus.fromData({
+        cardVersion: cardVersions[1],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+      CardStatus.fromData({
+        cardVersion: cardVersions[0],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+    ])
+
+    collection.filter = (cardStatus) => cardStatus.cardVersion.card !== cards[1].hash
+    collection.sort = (a, b) => a.created.getTime() - b.created.getTime()
+    const trpcResponse = collection.toTrpcResponse()
+
+    expect(trpcResponse).toEqual({
+      data: [{
+        hash: cards[0].hash,
+        status: CardStatusEnum.enum.unfunded,
+        amount: null,
+        created: cardVersions[0].created,
+        funded: null,
+        withdrawn: null,
+      }, {
+        hash: cards[2].hash,
+        status: CardStatusEnum.enum.unfunded,
+        amount: null,
+        created: cardVersions[2].created,
+        funded: null,
+        withdrawn: null,
+      }],
+      totalUnfiltered: 3,
+    })
+  })
+
+  it('should handle pagination', async () => {
+    const collection = new CardStatusCollection([
+      CardStatus.fromData({
+        cardVersion: cardVersions[2],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+      CardStatus.fromData({
+        cardVersion: cardVersions[1],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+      CardStatus.fromData({
+        cardVersion: cardVersions[0],
+        invoices: [],
+        lnurlP: null,
+        lnurlW: null,
+      }),
+    ])
+
+    collection.filter = (cardStatus) => cardStatus.cardVersion.card !== cards[1].hash
+    collection.sort = (a, b) => a.created.getTime() - b.created.getTime()
+    collection.pagination = { offset: 1, limit: 1 }
+    const trpcResponse = collection.toTrpcResponse()
+
+    expect(trpcResponse).toEqual({
+      data: [{
+        hash: cards[2].hash,
+        status: CardStatusEnum.enum.unfunded,
+        amount: null,
+        created: cardVersions[2].created,
+        funded: null,
+        withdrawn: null,
+      }],
+      pagination: {
+        offset: 1,
+        limit: 1,
+        total: 2,
+      },
+      totalUnfiltered: 3,
+    })
   })
 })
