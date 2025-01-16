@@ -16,12 +16,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import useTRpc from '@/modules/useTRpc'
 import { useAuthStore } from '@/stores/auth'
 import { encodeCardsSetSettingsFromDto } from '@/utils/cardsSetSettings'
 import TheLayout from '@/components/layout/TheLayout.vue'
@@ -29,6 +27,7 @@ import CenterContainer from '@/components/layout/CenterContainer.vue'
 import IconAnimatedLoadingWheel from '@/components/icons/IconAnimatedLoadingWheel.vue'
 import UserErrorMessages from '@/components/UserErrorMessages.vue'
 import ItemsListMessageNotLoggedIn from '@/components/itemsList/components/ItemsListMessageNotLoggedIn.vue'
+import { useSet } from '@/modules/useSet'
 
 const props = defineProps({
   setId: {
@@ -37,38 +36,25 @@ const props = defineProps({
   },
 })
 
-const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
-const { set } = useTRpc()
 const { isLoggedIn } = storeToRefs(useAuthStore())
-const loading = ref(false)
-const userErrorMessages = ref<string[]>([])
 
-const loadSet = async () => {
-  userErrorMessages.value = []
-  if (!isLoggedIn.value) {
+const { set, loading, userErrorMessages } = useSet(props.setId)
+
+const redirectToCardsPage = async () => {
+  if (set.value == null) {
     return
   }
-  loading.value = true
-  try {
-    const setDto = await set.getById.query(props.setId)
-    const encodedSettings = encodeCardsSetSettingsFromDto(setDto.settings)
-    router.replace({
-      name: 'cards',
-      params: {
-        setId: props.setId,
-        settings: encodedSettings,
-        lang: router.currentRoute.value.params.lang,
-      },
-    })
-  } catch(error) {
-    console.error(error)
-    userErrorMessages.value = [t('set.errors.unableToLoadSetFromBackend')]
-  } finally {
-    loading.value = false
-  }
+  const encodedSettings = encodeCardsSetSettingsFromDto(set.value.settings)
+  router.replace({
+    name: 'cards',
+    params: {
+      setId: props.setId,
+      settings: encodedSettings,
+      lang: router.currentRoute.value.params.lang,
+    },
+  })
 }
 
-onMounted(loadSet)
-watch(isLoggedIn, loadSet)
+watch(set, redirectToCardsPage)
 </script>
